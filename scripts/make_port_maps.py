@@ -41,7 +41,10 @@ def main():
     for cid in a.case:
         R = D[cid]
         cs = R["cands"].iloc[R["S"]]
-        png = port_map(net.houses, R["assign"], list(zip(cs["lat"], cs["lon"])), dests, aspect=a.aspect,
+        k = len(R["S"])
+        dn = R["init"][k:].sum(axis=1)                 # 目的地側ポートの初期配置（dests と同じ順）
+        ds = [(n + (f"（初期{int(dn[i])}台）" if i < len(dn) and dn[i] else ""), *rest) for i, (n, *rest) in enumerate(dests)]
+        png = port_map(net.houses, R["assign"], list(zip(cs["lat"], cs["lon"])), ds, aspect=a.aspect,
                        cache_dir=a.cache, width_in=a.width, port_note=case_note(cid, R),
                        palette=PAL, labels=[f"容量{c:.0f}・初期{int(n)}台" for c, n in zip(R["caps"], R["init"].sum(axis=1))])
         f = out / f"ポート配置_{NAME.get(cid, cid)}.png"

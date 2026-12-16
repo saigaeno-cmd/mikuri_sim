@@ -100,7 +100,10 @@ def port_map(houses, assign, ports, dests, *, aspect, cache_dir, z=17, width_in=
         ax.scatter(x, y, s=150, marker="s", c=pal[j % len(pal)], edgecolors="white", lw=1.2, zorder=5)
         ax.text(x, y, f"P{j + 1}", color="white", fontsize=6.5, weight="bold", ha="center", va="center", zorder=6)
         if labels:
-            ax.annotate(labels[j], (x, y), xytext=(0, -9), textcoords="offset points", ha="center", va="top",
+            dpx = [np.hypot(*(np.subtract(_merc(d[1], d[2], z), (x, y)))) for d in dests]
+            up = bool(dpx) and min(dpx) < 40           # 目的地が近いときは注記を上に出す（目的地名と重ねない）
+            ax.annotate(labels[j], (x, y), xytext=(0, 9 if up else -9), textcoords="offset points", ha="center",
+                        va="bottom" if up else "top",
                         fontsize=5.5, weight="bold", color=pal[j % len(pal)], zorder=6,
                         bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     for name, la, lo, col in dests:
