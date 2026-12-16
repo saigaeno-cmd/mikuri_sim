@@ -25,6 +25,30 @@ NOTE = {"S1": "基本ケース：3か所・容量5台", "B5": "ポート5か所�
         "A2": "高位24%：3か所・容量5台", "B6": "ポート6か所・容量5台", "B8": "ポート8か所・容量5台"}
 
 
+def load_results(files) -> dict:
+    """pickle を読んで {ケースID: 結果} に。1ケースだけの pickle はファイル名の末尾（prep_b5 → B5）をIDにする。"""
+    D = {}
+    for f in files:
+        d = pickle.load(open(f, "rb"))
+        D.update(d if "S" not in d else {Path(f).stem.split("_")[-1].upper(): d})
+    return D
+
+
+def dest_points(cfg) -> list:
+    """目的地4か所（駅・イオンは既存ポート、公園・エニタイムは①の固定ポート）。"""
+    oc = cfg["opt_time"]
+    out = []
+    for key, name in (("station", "南栗橋駅"), ("aeon", "イオン"), ("park", "公園"), ("anytime", "エニタイム")):
+        p = cfg["destinations"][key].get("port") or oc["dest_ports"][key]
+        out.append((name, p["lat"], p["lon"], "#262626"))
+    return out
+
+
+def case_note(cid, R) -> str:
+    fl = R.get("sel") or R.get("ref") or {}
+    return NOTE.get(cid, cid) + (f"・{fl['合計']}台" if fl else "") + ("" if R.get("sel") else "（参考）")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pptx", required=True)
@@ -33,17 +57,10 @@ def main():
     ap.add_argument("--map", nargs="+", required=True, help="ページ番号=ケースID")
     ap.add_argument("--cache", default=str(ROOT / "data" / "cache" / "osm_tiles"))
     a = ap.parse_args()
-    D = {}
-    for f in a.data:
-        d = pickle.load(open(f, "rb"))
-        D.update(d if "S" not in d else {Path(f).stem.split("_")[-1].upper(): d})
+    D = load_results(a.data)
     cfg = load_config()
     net = load_network(cfg)
-    oc = cfg["opt_time"]
-    dests = []
-    for key, name in (("station", "南栗橋駅"), ("aeon", "イオン"), ("park", "公園"), ("anytime", "エニタイム")):
-        p = cfg["destinations"][key].get("port") or oc["dest_ports"][key]
-        dests.append((name, p["lat"], p["lon"], "#262626"))
+    dests = dest_points(cfg)
     prs = Presentation(a.pptx)
     for item in a.map:
         page, cid = item.split("=")
@@ -54,8 +71,7 @@ def main():
             continue
         R = D[cid]
         cs = R["cands"].iloc[R["S"]]
-        fl = R.get("sel") or R.get("ref") or {}
-        note = NOTE.get(cid, cid) + (f"・{fl['合計']}台" if fl else "") + ("" if R.get("sel") else "（参考）")
+        note = case_note(cid, R)
         aspect = frame.width / frame.height
         png = port_map(net.houses, R["assign"], list(zip(cs["lat"], cs["lon"])), dests, aspect=aspect,
                        cache_dir=a.cache, width_in=frame.width / 914400, port_note=note)

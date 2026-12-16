@@ -53,7 +53,7 @@ def basemap(lat_min, lat_max, lon_min, lon_max, z, cache_dir):
 
 
 def port_map(houses, assign, ports, dests, *, aspect, cache_dir, z=17, width_in=3.55, dpi=300, labels=None,
-             pad_m=60, port_note=None):
+             pad_m=60, port_note=None, palette=None):
     """ポート配置の地図（PNG のバイト列）。
     houses：DataFrame(lat, lon)、assign：住宅ごとの使うポート（-1＝使わない）、ports：[(lat, lon)]、
     dests：[(名前, lat, lon, 色)]、aspect：幅/高さ（スライドの枠に合わせて切り出す）。"""
@@ -90,7 +90,7 @@ def port_map(houses, assign, ports, dests, *, aspect, cache_dir, z=17, width_in=
     ax.set_xlim(px0, px1)
     ax.set_ylim(py1, py0)
     ax.axis("off")
-    pal = ["#1A2B80", "#3F57C4", "#7A8BDB", "#0F6E8C", "#5E2A84", "#B04A00", "#2E7D32", "#6D4C41"]
+    pal = palette or ["#1A2B80", "#3F57C4", "#7A8BDB", "#0F6E8C", "#5E2A84", "#B04A00", "#2E7D32", "#6D4C41"]
     hx, hy = _merc(houses["lat"].to_numpy(), houses["lon"].to_numpy(), z)
     a = np.asarray(assign)
     cols = [pal[x % len(pal)] if x >= 0 else "#8C8C8C" for x in a]
@@ -99,6 +99,10 @@ def port_map(houses, assign, ports, dests, *, aspect, cache_dir, z=17, width_in=
         x, y = _merc(la, lo, z)
         ax.scatter(x, y, s=150, marker="s", c=pal[j % len(pal)], edgecolors="white", lw=1.2, zorder=5)
         ax.text(x, y, f"P{j + 1}", color="white", fontsize=6.5, weight="bold", ha="center", va="center", zorder=6)
+        if labels:
+            ax.annotate(labels[j], (x, y), xytext=(0, -9), textcoords="offset points", ha="center", va="top",
+                        fontsize=5.5, weight="bold", color=pal[j % len(pal)], zorder=6,
+                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     for name, la, lo, col in dests:
         x, y = _merc(la, lo, z)
         ax.scatter(x, y, s=70, marker="D", c=col, edgecolors="white", lw=1.0, zorder=5)
