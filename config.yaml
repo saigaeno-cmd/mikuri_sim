@@ -66,12 +66,13 @@ destination_aliases:
 walk_speed_kmh: 4.8
 
 vehicles:
+  # 2026-12 車種コードの対応を確定：lsq＝LA SI QUE＝電動アシスト自転車、ain＝AINOHOT＝電動キックボード（以前は逆に設定していた）
   ebike:
     label: 電動アシスト自転車
-    speed_kmh: 12.6       # 実測（車種コード ain、3本：距離計2,255m÷643秒、停止込み）data/raw/ride_logs/speed_summary.csv
+    speed_kmh: 14.0       # 実測（車種コード lsq＝LA SI QUE 通常モード、3本：2,728m÷703秒）。20km/hモードは18.1km/h（参考）
   kickboard:
     label: 電動キックボード
-    speed_kmh: 14.0       # 実測（車種コード lsq 通常モード、3本：2,728m÷703秒）。20km/hモードは18.1km/h（参考）
+    speed_kmh: 12.6       # 実測（車種コード ain＝AINOHOT、3本：距離計2,255m÷643秒、停止込み）data/raw/ride_logs/speed_summary.csv
   trans:                  # 2026-11 追加：4輪小型モビリティ（車種コード trans）
     label: 4輪小型モビリティ
     speed_kmh: 11.9       # 実測（クラブ⇔駅 A 4本：3,560m÷1,074秒）。周回は11.4km/h
@@ -80,12 +81,12 @@ vehicles:
 # 走行経路ごとの速度（km/h、停止込み）。実測：data/raw/ride_logs/speed_summary.csv（○＝採用の走行）
 # ①ポート最適化で「経路別（実測）」を選んだときに使う。out＝住宅→施設、ret＝施設→住宅
 route_speeds:
-  ebike:
-    station: {out: 10.9, ret: 16.0}   # クラブ→駅 A 10.4（856m/295s）＋B 11.4（831m/263s）＝10.9・駅→クラブ 16.0（922m/208s）
-    aeon:    {out: 12.3, ret: 12.3}   # 駅→モビリティステーション 12.3（477m/140s）。住宅⇔ステーションは未測定のため代用
-  kickboard:
+  ebike:                              # lsq（LA SI QUE）
     station: {out: 14.1, ret: 13.9}   # クラブ→駅 14.1（887m/226s）・駅→クラブ 14.2/13.6 の平均
     aeon:    {out: 14.0, ret: 14.0}   # 通常モードでは未測定（20km/hモードのみ）→ 通常モードの平均 14.0
+  kickboard:                          # ain（AINOHOT）
+    station: {out: 10.9, ret: 16.0}   # クラブ→駅 A 10.4（856m/295s）＋B 11.4（831m/263s）＝10.9・駅→クラブ 16.0（922m/208s）
+    aeon:    {out: 12.3, ret: 12.3}   # 駅→モビリティステーション 12.3（477m/140s）。住宅⇔ステーションは未測定のため代用
   trans:
     station: {out: 9.4, ret: 15.7}    # クラブ→駅 FIT 9.2＋スマホ 9.7（1,680m/643s）・駅→クラブ FIT 15.2＋スマホ 16.2（1,880m/431s）
     aeon:    {out: 11.4, ret: 11.4}   # 住宅⇔ステーションは未測定 → 南栗橋周回 11.4（4,668m/1,471s）

@@ -608,11 +608,11 @@ def test_timesave_access_limit():
 
 
 def test_route_speeds():
-    """経路別の実測速度：住宅→駅は一律より遅く（10.4/14.1）、駅→住宅は速い。①の時間とエンジンの移動時間に反映。"""
+    """経路別の実測速度：住宅→駅は一律より遅く（10.9/14.1）、駅→住宅は速い。①の時間とエンジンの移動時間に反映。"""
     from src import timesave as ts
     from src.plan import make_ops, route_kmh
     rk = route_kmh(CFG)
-    assert rk[0][0] == (10.9, 14.1, 9.4) and rk[0][1] == (16.0, 13.9, 15.7)
+    assert rk[0][0] == (14.1, 10.9, 9.4) and rk[0][1] == (13.9, 16.0, 15.7)
     net = _real_net()
     wo, m0 = ts.time_tensors(net, CFG, 0.6)
     _, m1 = ts.time_tensors(net, CFG, 0.6, route_speeds=True)
